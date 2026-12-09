@@ -1,0 +1,231 @@
+const A = window.AMBIENTE;
+const $ = (id) => document.getElementById(id);
+const brl = (v) => v == null ? "" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const porId = Object.fromEntries(A.produtos.map((p) => [p.id, { ...p, precoTexto: brl(p.preco) }]));
+const cenaEl = $("cena");
+const pontos = $("pontos");
+let tour = null;   // visualizador 360° (se o aparelho aguentar)
+
+// ---------- textos ----------
+$("titulo").textContent = A.titulo;
+$("descricao").textContent = A.descricao;
+$("atualizado").textContent = A.atualizado;
+const total = A.produtos.reduce((s, p) => s + (p.preco || 0), 0);
+$("total").textContent = brl(total);
+$("total-sem-tv").textContent = brl(total - (porId.S09?.preco || 0));
+
+// ---------- abas (pontos de vista do tour, ou fotos fixas) ----------
+function montarAbas(itens, aoEscolher) {
+  $("vistas").innerHTML = "";
+  for (const it of itens) {
+    const b = document.createElement("button");
+    b.role = "tab";
+    b.dataset.id = it.id;
+    b.textContent = it.rotulo;
+    b.addEventListener("click", () => aoEscolher(it.id));
+    $("vistas").appendChild(b);
+  }
+}
+function marcarAba(id) {
+  for (const b of $("vistas").children) b.setAttribute("aria-selected", b.dataset.id === id);
+}
+
+// ---------- modo foto fixa (reserva) ----------
+const img = $("cena-img");
+function encaixarPontos() {
+  if (tour) return;
+  const c = cenaEl.getBoundingClientRect();
+  const r = img.getBoundingClientRect();
+  Object.assign(pontos.style, {
+    left: r.left - c.left + "px", top: r.top - c.top + "px",
+    width: r.width + "px", height: r.height + "px", right: "auto", bottom: "auto",
+  });
+}
+let vistaAtual = null;
+function mostrarVista(id) {
+  const v = A.vistas.find((x) => x.id === id) || A.vistas[0];
+  vistaAtual = v;
+  marcarAba(v.id);
+  img.width = v.largura;
+  img.height = v.altura;
+  img.srcset = `${v.imagem}-720.webp 720w, ${v.imagem}-1080.webp 1080w`;
+  img.sizes = "(min-width: 900px) 56vh, 100vw";
+  img.src = `${v.imagem}-1080.webp`;
+  img.alt = `${A.titulo} — ${v.rotulo.toLowerCase()}`;
+  pontos.innerHTML = "";
+  for (const [pid, [x, y]] of Object.entries(v.pontos)) {
+    const p = porId[pid];
+    if (!p) continue;
+    const b = document.createElement("button");
+    b.className = "ponto";
+    b.dataset.id = pid;
+    b.style.left = x * 100 + "%";
+    b.style.top = y * 100 + "%";
+    b.setAttribute("aria-label", `${p.nome}, ${p.precoTexto}`);
+    b.innerHTML = `<span class="rotulo">${p.nome}</span>`;
+    b.addEventListener("click", () => abrir(pid));
+    pontos.appendChild(b);
+  }
+  encaixarPontos();
+}
+img.addEventListener("load", encaixarPontos);
+new ResizeObserver(encaixarPontos).observe(cenaEl);
+
+// ---------- lista por categoria ----------
+const ordem = ["Móveis", "Eletrônicos", "Iluminação", "Decoração", "Têxteis", "Parede"];
+const grupos = {};
+for (const p of Object.values(porId)) (grupos[p.categoria] ||= []).push(p);
+const cats = Object.keys(grupos).sort((a, b) => (ordem.indexOf(a) + 99) % 99 - (ordem.indexOf(b) + 99) % 99);
+for (const c of cats) {
+  const sec = document.createElement("div");
+  sec.className = "categoria";
+  sec.innerHTML = `<h3>${c}</h3>`;
+  for (const p of grupos[c]) {
+    const b = document.createElement("button");
+    b.className = "item";
+    b.innerHTML = `
+      <img src="${p.foto}" alt="" loading="lazy" width="64" height="64">
+      <span><span class="item-nome">${p.nome}</span><br><span class="item-info">${p.loja}${p.nota ? ` · ★ ${p.nota}` : ""}</span></span>
+      <span class="item-preco">${brl(p.preco)}${p.precoOriginal ? `<small><s>${brl(p.precoOriginal)}</s></small>` : ""}</span>`;
+    b.addEventListener("click", () => abrir(p.id));
+    sec.appendChild(b);
+  }
+  $("categorias").appendChild(sec);
+}
+
+// ---------- ficha do produto ----------
+const ficha = $("ficha");
+let atual = null;
+const estrelas = (n) => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
+const milhar = (n) => n >= 1000 ? (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : String(n);
+
+function abrir(id, { semHistorico = false } = {}) {
+  const p = porId[id];
+  if (!p) return;
+  atual = p;
+  $("ficha-midia").innerHTML = `<img src="${p.foto}" alt="${p.nome}">`;
+  $("ficha-cat").textContent = p.categoria;
+  $("ficha-nome").textContent = p.nome;
+  $("ficha-titulo").textContent = p.titulo || "";
+  $("ficha-nota").innerHTML = p.nota
+    ? `<span class="estrelas">${estrelas(p.nota)}</span> ${String(p.nota).replace(".", ",")}${p.avaliacoes ? ` · ${milhar(p.avaliacoes)} avaliações` : ""}`
+    : "";
+  $("ficha-original").textContent = p.precoOriginal ? brl(p.precoOriginal) : "";
+  $("ficha-valor").textContent = brl(p.preco);
+  const link = $("ficha-link");
+  const shopee = /shopee/i.test(p.loja);
+  link.href = p.link;
+  link.className = "botao-loja " + (shopee ? "shopee" : "ml");
+  link.textContent = shopee ? "Ver na Shopee" : "Ver no Mercado Livre";
+  const b3d = $("ficha-3d");
+  b3d.hidden = !p.modelo3d;
+  b3d.textContent = "Girar em 3D";
+  if (!ficha.open) ficha.showModal();
+  tour?.olharPara(id);
+  destacar(id);
+  if (!semHistorico) history.replaceState(null, "", "#" + id);
+}
+
+function destacar(id) {
+  for (const el of pontos.children) el.classList.toggle("destaque", el.dataset.id === id);
+}
+
+ficha.addEventListener("close", () => {
+  destacar(null);
+  history.replaceState(null, "", location.pathname + location.search);
+});
+ficha.addEventListener("click", (e) => { if (e.target === ficha) ficha.close(); });
+
+// visualizador 3D do produto: carrega o model-viewer só quando alguém pedir
+let mvCarregado = null;
+function carregarModelViewer() {
+  mvCarregado ||= new Promise((ok, erro) => {
+    const s = document.createElement("script");
+    s.type = "module";
+    s.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
+    s.onload = ok;
+    s.onerror = erro;
+    document.head.appendChild(s);
+  });
+  return mvCarregado;
+}
+$("ficha-3d").addEventListener("click", async () => {
+  const p = atual;
+  const midia = $("ficha-midia");
+  if (midia.querySelector("model-viewer")) {
+    midia.innerHTML = `<img src="${p.foto}" alt="${p.nome}">`;
+    $("ficha-3d").textContent = "Girar em 3D";
+    return;
+  }
+  $("ficha-3d").textContent = "Carregando 3D…";
+  try { await carregarModelViewer(); } catch { $("ficha-3d").textContent = "Não deu para carregar o 3D"; return; }
+  if (atual !== p) return;
+  midia.innerHTML = `<model-viewer src="${p.modelo3d}" alt="Modelo 3D: ${p.nome}" camera-controls auto-rotate
+    auto-rotate-delay="0" rotation-per-second="25deg" shadow-intensity="1" exposure="1.05"
+    environment-image="neutral" interaction-prompt="none" touch-action="pan-y"></model-viewer>`;
+  $("ficha-3d").textContent = "Ver foto";
+});
+
+// ---------- mostrar/ocultar pontos (lembra a escolha) ----------
+const botaoPontos = $("alternar-pontos");
+function definirPontos(visiveis) {
+  cenaEl.classList.toggle("sem-pontos", !visiveis);
+  botaoPontos.setAttribute("aria-pressed", visiveis);
+  $("alternar-texto").textContent = visiveis ? "Ocultar pontos" : "Mostrar pontos";
+  $("dica").style.visibility = visiveis ? "" : "hidden";
+  try { localStorage.setItem("pontos", visiveis ? "1" : "0"); } catch {}
+}
+botaoPontos.addEventListener("click", () => definirPontos(botaoPontos.getAttribute("aria-pressed") !== "true"));
+let pontosSalvos = "1";
+try { pontosSalvos = localStorage.getItem("pontos") ?? "1"; } catch {}
+definirPontos(pontosSalvos !== "0");
+
+// ---------- início: tenta o tour 360°, senão fotos fixas ----------
+const params = new URLSearchParams(location.search);
+const inicial = location.hash.slice(1).toUpperCase();
+
+async function iniciarTour() {
+  if (!A.tour?.pontos?.length) throw new Error("sem tour");
+  const { criarTour } = await import(`./tour.js?v=${A.versao || ""}`);
+  const canvas = $("tour");
+  canvas.hidden = false;
+  img.hidden = true;
+  cenaEl.classList.add("modo-tour");
+  Object.assign(pontos.style, { left: "", top: "", width: "", height: "", right: "", bottom: "" });
+  const setas = document.createElement("div");
+  setas.className = "setas";
+  cenaEl.appendChild(setas);
+  tour = criarTour({
+    canvas, camadaPontos: pontos, camadaSetas: setas, tour: A.tour, produtos: porId,
+    aoTocarProduto: abrir,
+    aoMudarPonto: (id) => { marcarAba(id); if (ficha.open && atual) destacar(atual.id); },
+  });
+  montarAbas(A.tour.pontos.map((p) => ({ id: p.id, rotulo: p.nome })), (id) => tour.irPara(id));
+  $("zoom").hidden = false;
+  $("zoom-mais").addEventListener("click", () => tour.zoomMais());
+  $("zoom-menos").addEventListener("click", () => tour.zoomMenos());
+  const dica = $("dica-arraste");
+  dica.hidden = false;
+  tour.aoArrastar = () => dica.classList.add("some");
+  setTimeout(() => dica.classList.add("some"), 6000);
+  const comeco = (porId[inicial] && tour.pontoComProduto(inicial)) || params.get("p") || A.tour.pontos[0].id;
+  await tour.irPara(comeco, { instantaneo: true });
+}
+
+function temWebGL() {
+  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
+}
+
+try {
+  if (params.get("modo") === "foto" || !temWebGL()) throw new Error("foto");
+  await iniciarTour();
+} catch (e) {
+  if (e.message !== "foto") console.warn("Tour 360° indisponível, usando fotos:", e);
+  tour = null;
+  $("tour").hidden = true;
+  img.hidden = false;
+  cenaEl.classList.remove("modo-tour");
+  montarAbas(A.vistas, mostrarVista);
+  mostrarVista(params.get("v") || (porId[inicial] && A.vistas.find((v) => v.pontos[inicial])?.id));
+}
+if (porId[inicial]) abrir(inicial, { semHistorico: true });
