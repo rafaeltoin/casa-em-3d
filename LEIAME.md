@@ -26,6 +26,19 @@ Se o aparelho não rodar WebGL (ou com `?modo=foto`), o site mostra as fotos fix
 
 Pontos encavalados (só nas fotos fixas) se ajustam à mão em `AJUSTES` dentro de `scripts/gerar_site.py`.
 
+## Publicado
+
+https://rafaeltoin.github.io/casa-em-3d/ (GitHub Pages, repositório rafaeltoin/casa-em-3d,
+que contém só esta pasta `site/`). Para publicar uma atualização, depois de rodar os scripts:
+
+```
+cd site
+git add -A
+git commit -m "Atualiza a sala"
+git push
+```
+O GitHub leva ~1 minuto para atualizar.
+
 ## Links diretos (bom para bio e stories)
 
 - `index.html#S09` abre direto a ficha da TV (qualquer ID da planilha)
