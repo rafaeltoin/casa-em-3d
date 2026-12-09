@@ -229,3 +229,8 @@ try {
   mostrarVista(params.get("v") || (porId[inicial] && A.vistas.find((v) => v.pontos[inicial])?.id));
 }
 if (porId[inicial]) abrir(inicial, { semHistorico: true });
+
+// Botão "Ver todos os produtos": desce a página até a lista.
+document.getElementById("ver-produtos")?.addEventListener("click", () => {
+  document.getElementById("lista")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
