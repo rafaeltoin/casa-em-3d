@@ -898,7 +898,7 @@ window.AMBIENTE = {
   },
   {
    "id": "S22",
-   "nome": "Ventilador de teto pás de madeira",
+   "nome": "Ventilador de teto pás cor de madeira",
    "titulo": "Ventilador De Teto Inverter Legacy Led 3 Pás Branco E Pinheiro Com Controle Remoto Ventisol",
    "categoria": "Iluminação",
    "loja": "Mercado Livre",
@@ -954,4 +954,4 @@ window.AMBIENTE = {
   }
  ]
 };
-window.AMBIENTE.versao = "202612091220";
+window.AMBIENTE.versao = "202612091727";
