@@ -56,6 +56,8 @@ button { font: inherit; cursor: pointer; }
   transition: opacity .15s;
 }
 .alternar-pontos[aria-pressed="false"] { color: var(--suave); }
+.noite-icone { font-size: 15px; line-height: 1; }
+.alternar-noite[aria-pressed="true"] { background: #2F3440; color: #F6F1EA; border-color: #2F3440; }
 .alternar-pontos[aria-pressed="false"] .alternar-icone { opacity: .35; border-color: var(--suave); }
 
 /* tour 360° */
@@ -213,3 +215,30 @@ h1 { font: 600 28px/1.15 var(--serif); margin: 14px 0 8px; letter-spacing: -.01e
 .ver-produtos span { margin-left: 4px; }
 .ver-produtos:active { transform: scale(.97); }
 @media (min-width: 900px) { .ver-produtos { display: none; } }
+
+/* página inicial */
+.topo-voltar { text-decoration: none; }
+.topo-voltar:hover { color: var(--texto); }
+.inicio { max-width: 1100px; margin: 0 auto; padding: 8px 20px 40px; }
+.inicio-hero { padding: 28px 0 8px; max-width: 680px; }
+.inicio-hero h1 { font: 600 clamp(26px, 4vw, 38px)/1.15 var(--serif); margin: 0 0 10px; }
+.inicio-hero p { color: var(--suave); margin: 0; }
+.grupo { margin-top: 32px; }
+.grupo h2 { font: 600 22px var(--serif); margin: 0 0 4px; }
+.grupo-texto { color: var(--suave); margin: 0 0 14px; font-size: 15px; }
+.projetos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.projeto { position: relative; display: flex; flex-direction: column; background: var(--papel); border: 1px solid var(--linha);
+  border-radius: var(--raio); overflow: hidden; color: var(--texto); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+a.projeto:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46, 42, 37, .10); }
+.projeto-capa { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: var(--linha); }
+.projeto-corpo { padding: 12px 14px 14px; }
+.projeto-corpo h3 { font: 600 18px var(--serif); margin: 0 0 4px; }
+.projeto-info { color: var(--suave); font-size: 14px; margin: 0 0 8px; }
+.projeto-ver { color: var(--terracota); font-weight: 600; font-size: 14px; }
+.projeto-selo { position: absolute; top: 10px; left: 10px; background: var(--terracota); color: #fff; font-size: 12px; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px; }
+.em-breve { opacity: .6; }
+.em-breve .projeto-capa { background: repeating-linear-gradient(45deg, var(--linha) 0 10px, var(--fundo) 10px 20px); }
+.inicio .aviso { margin-top: 40px; }
+
+[hidden] { display: none !important; }

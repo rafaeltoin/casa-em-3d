@@ -599,7 +599,8 @@ window.AMBIENTE = {
      "nz": "img/tour/janela_nz"
     }
    }
-  ]
+  ],
+  "noite": true
  },
  "produtos": [
   {
@@ -902,7 +903,7 @@ window.AMBIENTE = {
    "titulo": "Ventilador De Teto Inverter Legacy Led 3 Pás Branco E Pinheiro Com Controle Remoto Ventisol",
    "categoria": "Iluminação",
    "loja": "Mercado Livre",
-   "preco": 307,
+   "preco": 319.9,
    "precoOriginal": 487.78,
    "nota": 4.6,
    "avaliacoes": 4885,
@@ -954,4 +955,4 @@ window.AMBIENTE = {
   }
  ]
 };
-window.AMBIENTE.versao = "202612091939";
+window.AMBIENTE.versao = "202612100324";

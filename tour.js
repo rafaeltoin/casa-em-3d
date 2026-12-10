@@ -28,6 +28,7 @@ export function criarTour({ canvas, camadaPontos, camadaSetas, tour, produtos, a
   let cubo = null;            // grupo de planos do ponto atual
   let precisaDesenhar = true;
   let animacao = null;
+  let periodo = "";         // "" = dia, "_noite" = noite (faces <ponto>_<face>_noite)
 
   // ---------- cubo ----------
   function textura(url) {
@@ -50,7 +51,7 @@ export function criarTour({ canvas, camadaPontos, camadaSetas, tour, produtos, a
       m.matrixAutoUpdate = false;
       m.matrix.makeBasis(R, U, F.clone().negate()).setPosition(F);
       g.add(m);
-      espera.push(textura(ponto.faces[face] + sufixo).then((t) => { mat.map = t; mat.needsUpdate = true; }));
+      espera.push(textura(ponto.faces[face] + periodo + sufixo).then((t) => { mat.map = t; mat.needsUpdate = true; }));
     }
     return { g, pronto: Promise.all(espera) };
   }
@@ -106,7 +107,7 @@ export function criarTour({ canvas, camadaPontos, camadaSetas, tour, produtos, a
     });
     precisaDesenhar = true;
     // pré-carrega os vizinhos
-    for (const p of tour.pontos) if (p !== ponto) Object.values(p.faces).forEach((u) => (new Image().src = u + ".webp"));
+    for (const p of tour.pontos) if (p !== ponto) Object.values(p.faces).forEach((u) => (new Image().src = u + periodo + ".webp"));
   }
 
   function descartar(g) {
@@ -276,8 +277,35 @@ export function criarTour({ canvas, camadaPontos, camadaSetas, tour, produtos, a
     return true;
   }
 
+  // dia/noite: troca as fotos do ponto atual com um esmaecer suave
+  let trocaPeriodo = 0;
+  async function definirNoite(noite) {
+    const novo = noite ? "_noite" : "";
+    if (novo === periodo) return;
+    periodo = novo;
+    if (!atual || !cubo) return;
+    const minha = ++trocaPeriodo, ponto = atual, velho = cubo;
+    const n = montarCubo(ponto, ".webp");
+    await n.pronto;
+    if (minha !== trocaPeriodo || atual !== ponto || cubo !== velho) { descartar(n.g); return; }
+    n.g.children.forEach((m) => (m.material.opacity = 0));
+    n.g.renderOrder = 1;
+    cena.add(n.g);
+    cubo = n.g;
+    const t0 = performance.now(), dur = 700, anterior = animacao;
+    animacao = (t) => {
+      anterior?.(t);
+      const k = Math.min(1, (t - t0) / dur);
+      n.g.children.forEach((m) => (m.material.opacity = k));
+      if (k >= 1) { cena.remove(velho); descartar(velho); n.g.renderOrder = 0; animacao = null; }
+    };
+    precisaDesenhar = true;
+    for (const p of tour.pontos) if (p !== ponto) Object.values(p.faces).forEach((u) => (new Image().src = u + periodo + ".webp"));
+  }
+
   return {
     irPara,
+    definirNoite,
     olharPara,
     temProduto: (id) => !!atual?.produtos[id],
     pontoComProduto: (id) => tour.pontos.find((p) => p.produtos[id])?.id,

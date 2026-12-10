@@ -41,11 +41,13 @@ O GitHub leva ~1 minuto para atualizar.
 
 ## Links diretos (bom para bio e stories)
 
-- `index.html#S09` abre direto a ficha da TV (qualquer ID da planilha)
-- `index.html?p=janela` começa o tour no ponto da janela (sofa, centro, janela)
+- `sala-boho.html#S09` abre direto a ficha da TV (qualquer ID da planilha)
+- `sala-boho.html?p=janela` começa o tour no ponto da janela (sofa, centro, janela)
 
 ## Arquivos
 
-- `index.html`, `estilo.css`, `app.js` — a página
+- `index.html` — página inicial com todos os projetos (gerada por `scripts/gerar_inicio.py`; links antigos `#Sxx`/`?p=` são redirecionados para a sala)
+- `sala-boho.html`, `quarto-casal.html`, `estilo.css`, `app.js` — páginas dos ambientes
+- `dados/quarto-casal.js` — gerado por `apto-210/scripts/gerar_site_quarto.py` (pontos: `apto-210/scripts/hotspots_site_quarto.py`)
 - `dados/sala-boho.js` — gerado (não editar à mão)
 - `img/`, `modelos/` — gerados

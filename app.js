@@ -10,9 +10,12 @@ let tour = null;   // visualizador 360° (se o aparelho aguentar)
 $("titulo").textContent = A.titulo;
 $("descricao").textContent = A.descricao;
 $("atualizado").textContent = A.atualizado;
-const total = A.produtos.reduce((s, p) => s + (p.preco || 0), 0);
+const qtd = (p) => p?.qtd || 1;
+const total = A.produtos.reduce((s, p) => s + (p.preco || 0) * qtd(p), 0);
+const tv = porId[A.tv || "S09"];
 $("total").textContent = brl(total);
-$("total-sem-tv").textContent = brl(total - (porId.S09?.preco || 0));
+$("total-sem-tv").textContent = brl(total - (tv ? tv.preco * qtd(tv) : 0));
+if (A.rotuloTotal && $("rotulo-total")) $("rotulo-total").textContent = A.rotuloTotal;
 
 // ---------- abas (pontos de vista do tour, ou fotos fixas) ----------
 function montarAbas(itens, aoEscolher) {
@@ -72,7 +75,7 @@ img.addEventListener("load", encaixarPontos);
 new ResizeObserver(encaixarPontos).observe(cenaEl);
 
 // ---------- lista por categoria ----------
-const ordem = ["Móveis", "Eletrônicos", "Iluminação", "Decoração", "Têxteis", "Parede"];
+const ordem = ["Móveis", "Roupa de cama", "Eletrônicos", "Iluminação", "Decoração", "Têxteis", "Parede"];
 const grupos = {};
 for (const p of Object.values(porId)) (grupos[p.categoria] ||= []).push(p);
 const cats = Object.keys(grupos).sort((a, b) => (ordem.indexOf(a) + 99) % 99 - (ordem.indexOf(b) + 99) % 99);
@@ -86,7 +89,7 @@ for (const c of cats) {
     b.innerHTML = `
       <img src="${p.foto}" alt="" loading="lazy" width="64" height="64">
       <span><span class="item-nome">${p.nome}</span><br><span class="item-info">${p.loja}${p.nota ? ` · ★ ${p.nota}` : ""}</span></span>
-      <span class="item-preco">${brl(p.preco)}${p.precoOriginal ? `<small><s>${brl(p.precoOriginal)}</s></small>` : ""}</span>`;
+      <span class="item-preco">${qtd(p) > 1 ? `<small>${qtd(p)} × </small>` : ""}${brl(p.preco)}${p.precoOriginal ? `<small><s>${brl(p.precoOriginal)}</s></small>` : ""}</span>`;
     b.addEventListener("click", () => abrir(p.id));
     sec.appendChild(b);
   }
@@ -112,6 +115,7 @@ function abrir(id, { semHistorico = false } = {}) {
     : "";
   $("ficha-original").textContent = p.precoOriginal ? brl(p.precoOriginal) : "";
   $("ficha-valor").textContent = brl(p.preco);
+  if (qtd(p) > 1) $("ficha-nota").innerHTML += `${p.nota ? " · " : ""}<strong>${qtd(p)} unidades</strong> no ambiente (preço de cada)`;
   const link = $("ficha-link");
   const shopee = /shopee/i.test(p.loja);
   link.href = p.link;
@@ -208,6 +212,24 @@ async function iniciarTour() {
   dica.hidden = false;
   tour.aoArrastar = () => dica.classList.add("some");
   setTimeout(() => dica.classList.add("some"), 6000);
+  // dia / noite (só se as fotos da noite existirem)
+  if (A.tour.noite) {
+    const bn = $("alternar-noite");
+    bn.hidden = false;
+    const definir = (noite) => {
+      bn.setAttribute("aria-pressed", noite);
+      bn.querySelector(".noite-icone").innerHTML = noite ? "&#9728;" : "&#9790;";
+      $("noite-texto").textContent = noite ? "Ver de dia" : "Ver à noite";
+      cenaEl.classList.toggle("noite", noite);
+      tour.definirNoite(noite);
+      try { localStorage.setItem("noite", noite ? "1" : "0"); } catch {}
+    };
+    bn.addEventListener("click", () => definir(bn.getAttribute("aria-pressed") !== "true"));
+    let salva = null;
+    try { salva = localStorage.getItem("noite"); } catch {}
+    const q = params.get("noite");
+    if ((q ?? salva) === "1") definir(true);
+  }
   const comeco = (porId[inicial] && tour.pontoComProduto(inicial)) || params.get("p") || A.tour.pontos[0].id;
   await tour.irPara(comeco, { instantaneo: true });
 }
