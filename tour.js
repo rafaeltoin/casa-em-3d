@@ -245,6 +245,7 @@ export function criarTour({ canvas, camadaPontos, camadaSetas, tour, produtos, a
     if (moveu > 8) aoArrastar?.();
   });
   const soltar = (e) => {
+    if (!toques.has(e.pointerId)) return;   // soltou aqui sem ter apertado no canvas
     toques.delete(e.pointerId);
     if (toques.size < 2) pinca = null;
     if (toques.size === 0) {
