@@ -980,7 +980,7 @@ window.AMBIENTE = {
    "titulo": "Ar Condicionado Split Hi Wall Inverter R-32 Airvolution Lite Midea 9.000 BTUs Frio Monofásico",
    "categoria": "Eletrônicos",
    "loja": "Mercado Livre",
-   "preco": 2012.0,
+   "preco": 2038.0,
    "precoOriginal": null,
    "nota": 4.8,
    "avaliacoes": 472,
@@ -991,4 +991,4 @@ window.AMBIENTE = {
   }
  ]
 };
-window.AMBIENTE.versao = "202612101111";
+window.AMBIENTE.versao = "202612101734";
