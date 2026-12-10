@@ -1,8 +1,8 @@
 // gerado por apto-210/scripts/gerar_site_quarto.py — não editar à mão
 window.AMBIENTE = {
  "id": "quarto-solteiro",
- "titulo": "Quarto de solteiro japandi verde-sálvia",
- "descricao": "Segundo quarto do mesmo apartamento (2,25 × 3,09 m): cama de solteiro que vira sofá, escrivaninha embaixo da janela, guarda-roupa ripado e toques de verde-sálvia. Toque nos pontos para ver cada produto.",
+ "titulo": "Quarto de solteiro · Apê Freijó",
+ "descricao": "Segundo quarto do Apê Freijó (2,25 × 3,09 m): cama de solteiro que vira sofá, escrivaninha embaixo da janela, guarda-roupa ripado e toques de verde-sálvia. Toque nos pontos para ver cada produto.",
  "atualizado": "10/12/2026",
  "tv": "T20",
  "rotuloTotal": "Quarto completo",

@@ -1,8 +1,8 @@
 // gerado por scripts/gerar_site.py — não editar à mão
 window.AMBIENTE = {
  "id": "sala-boho",
- "titulo": "Sala de TV boho minimalista",
- "descricao": "Uma sala pequena e aconchegante: verde sálvia, madeira clara e fibras naturais. Arraste para olhar em volta, toque nas setas para andar e nos pontos para ver cada produto.",
+ "titulo": "Sala Sálvia",
+ "descricao": "Sala de TV boho minimalista, pequena e aconchegante: verde sálvia, madeira clara e fibras naturais. Arraste para olhar em volta, toque nas setas para andar e nos pontos para ver cada produto.",
  "atualizado": "09/12/2026",
  "vistas": [
   {

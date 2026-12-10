@@ -242,3 +242,4 @@ a.projeto:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46, 4
 .inicio .aviso { margin-top: 40px; }
 
 [hidden] { display: none !important; }
+.grupo h2 .grupo-sub { font: 400 14px system-ui, sans-serif; color: var(--suave); margin-left: 6px; }

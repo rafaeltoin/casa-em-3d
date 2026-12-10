@@ -1,8 +1,8 @@
 // gerado por apto-210/scripts/gerar_site_quarto.py — não editar à mão
 window.AMBIENTE = {
  "id": "quarto-casal",
- "titulo": "Quarto de casal japandi",
- "descricao": "Quarto de casal de um apartamento de 2 quartos (45 m²): madeira clara, off-white e tons de caramelo, com cama queen, guarda-roupa com espelho e ar-condicionado. Toque nos pontos para ver cada produto.",
+ "titulo": "Quarto de casal · Apê Freijó",
+ "descricao": "Quarto de casal do Apê Freijó, um apartamento de 2 quartos (45 m²): madeira clara, off-white e tons de caramelo, com cama queen, guarda-roupa com espelho e ar-condicionado. Toque nos pontos para ver cada produto.",
  "atualizado": "10/12/2026",
  "tv": "Q19",
  "rotuloTotal": "Quarto completo",
