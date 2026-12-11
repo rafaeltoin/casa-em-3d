@@ -49,8 +49,8 @@ window.PLANTA = {
    "w": 21.41,
    "h": 21.63,
    "link": "banheiro.html",
-   "itens": 16,
-   "total": 3500.82
+   "itens": 17,
+   "total": 3624.81
   }
  ]
 };
