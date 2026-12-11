@@ -1,0 +1,53 @@
+// gerado por apto-210/scripts/gerar_planta_site.py — não editar à mão
+window.PLANTA = {
+ "largura": 1686,
+ "altura": 1082,
+ "areas": [
+  {
+   "id": "quarto-solteiro",
+   "nome": "Quarto de solteiro",
+   "x": 40.81,
+   "y": 22.74,
+   "w": 23.25,
+   "h": 49.72,
+   "link": "quarto-solteiro.html",
+   "itens": 20,
+   "total": 6847.14
+  },
+  {
+   "id": "quarto-casal",
+   "nome": "Quarto de casal",
+   "x": 65.18,
+   "y": 22.46,
+   "w": 31.73,
+   "h": 50.0,
+   "link": "quarto-casal.html",
+   "itens": 23,
+   "total": 9347.18
+  },
+  {
+   "id": "sala",
+   "nome": "Sala e cozinha",
+   "x": 2.85,
+   "y": 21.9,
+   "w": 37.01,
+   "h": 73.94
+  },
+  {
+   "id": "varanda",
+   "nome": "Varanda",
+   "x": 2.85,
+   "y": 3.88,
+   "w": 37.01,
+   "h": 15.62
+  },
+  {
+   "id": "banheiro",
+   "nome": "Banheiro",
+   "x": 75.56,
+   "y": 74.21,
+   "w": 21.41,
+   "h": 21.63
+  }
+ ]
+};
